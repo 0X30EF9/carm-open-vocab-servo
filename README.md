@@ -14,7 +14,7 @@
 | :---: | :---: |
 | <img src="assets/videos/grasp_green_cube.gif" alt="Closed-loop grasp of green cube on CVTE CARM A3" width="320" /> | <img src="assets/videos/insert_1_5mm_hole.gif" alt="1.5mm radial clearance peg-in-hole insertion seated flush" width="320" /> |
 
-> Full continuous 21.7 s HD video: [`assets/videos/carm_pih_demo.mp4`](assets/videos/carm_pih_demo.mp4) · Online web player: [al-1s.top/portfolio](https://al-1s.top/portfolio/)
+> Full continuous 21.7 s HD video: [`assets/videos/carm_pih_demo.mp4`](assets/videos/carm_pih_demo.mp4) · Media index: [`assets/videos/README.md`](assets/videos/README.md) · Online web player: [al-1s.top/portfolio](https://al-1s.top/portfolio/)
 
 ### 1.1 High-Precision Peg-in-Hole Assembly (~1.5 mm Radial Clearance)
 Task: Pick a `29.5 × 29.2 mm` green cube (diagonal `41.5 mm`) and insert it into the center hole of an unseen black electrical tape roll (inner diameter `~43–44 mm`, **radial clearance ~1.5 mm** at all four corners) with **no calibration board and no taught waypoints**.
@@ -29,11 +29,6 @@ Task: Pick a `29.5 × 29.2 mm` green cube (diagonal `41.5 mm`) and insert it int
 | Unseen IR-Absorbing Black Tape (`69.6%` Depth Holes, `68 mm` > `65.5 mm` Gripper Max) | Dual-Object Survey (`green cube` + `black tape`) | Close-Range Hole Servo (`\|dXY\| = 0.21 mm`) | Close-Range Cube Servo (`\|dXY\| = 1.52 mm`) |
 | :---: | :---: | :---: | :---: |
 | ![Black Tape Mask](assets/tape_sam3_mask.jpg) | ![Dual Survey](assets/pih_survey.jpg) | ![Hole Servo](assets/pih_hole_servo2.jpg) | ![Cube Servo](assets/pih_cube_servo2.jpg) |
-
-### 1.3 Demo Media（实机演示媒体）
-- [`assets/videos/grasp_green_cube.gif`](assets/videos/grasp_green_cube.gif) — 视觉伺服对准、笛卡尔直线下探与力控夹爪抓取绿方块
-- [`assets/videos/insert_1_5mm_hole.gif`](assets/videos/insert_1_5mm_hole.gif) — `~1.5 mm` 间隙精密入孔、齐平落座与无碰张爪抬起
-- [`assets/videos/carm_pih_demo.mp4`](assets/videos/carm_pih_demo.mp4)（或在线播放：[al-1s.top/portfolio](https://al-1s.top/portfolio/)）— 完整 21.7 s 连续实拍高清 MP4
 
 ---
 
