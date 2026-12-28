@@ -16,14 +16,10 @@ from typing import Optional, Tuple
 import numpy as np
 from PIL import Image
 
-CARM_SITE_PACKAGES = (
-    "/home/js/InsightOS/AbilityFramework/ability_home/packages/"
-    "robot.test.org/0.1.0/env/lib/python3.13/site-packages"
-)
-if CARM_SITE_PACKAGES not in sys.path and os.path.isdir(CARM_SITE_PACKAGES):
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CARM_SITE_PACKAGES = os.environ.get("CARM_SDK_SITE_PACKAGES", "")
+if CARM_SITE_PACKAGES and CARM_SITE_PACKAGES not in sys.path and os.path.isdir(CARM_SITE_PACKAGES):
     sys.path.insert(0, CARM_SITE_PACKAGES)
-
-from carm import CArmSingleCol  # noqa: E402
 
 MODE_IDLE = 0
 MODE_POSITION = 1
@@ -38,7 +34,10 @@ GRIPPER_MAX_M = 0.0655
 
 # Verified centered overhead tabletop Home pose (z=0.399m, tool_z=-0.976)
 DEFAULT_HOME_Q = np.array([0.0, 1.30, -1.00, 0.0, 1.05, 0.0], dtype=np.float64)
-HOME_POSE_PATH = os.path.expanduser("~/carm_act_lab/home_pose.json")
+HOME_POSE_PATH = os.environ.get(
+    "CARM_HOME_POSE_PATH",
+    os.path.join(_REPO_ROOT, "data", "home_pose.json"),
+)
 
 
 def load_home_q(path: str = HOME_POSE_PATH) -> np.ndarray:
@@ -100,10 +99,12 @@ class SafeCarmA3:
         self.gripper_max_m = float(gripper_max_m)
         self.limit_lower = A3_LIMIT_LOWER + limit_margin_rad
         self.limit_upper = A3_LIMIT_UPPER - limit_margin_rad
-        self.arm: Optional[CArmSingleCol] = None
+        self.arm = None
         self._last_cmd_q: Optional[np.ndarray] = None
 
     def connect(self, read_only: bool = True) -> dict:
+        from carm import CArmSingleCol  # type: ignore[import-not-found]
+
         self.arm = CArmSingleCol(self.ip, self.port, self.timeout, _validate_arm=False)
         deadline = time.time() + max(self.timeout, 2.0)
         while not self.arm.is_connected() and time.time() < deadline:

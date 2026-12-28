@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 CVTE CARM A3 + Aurora 930 Eye-in-Hand (AX=XB + Joint Nonlinear BA) 自动标定工具。
-隔离运行在 ~/carm_act_lab，不修改 /home/js/InsightOS 生产配置。
+默认将标定数据写入仓库 data/ 目录，不修改系统生产配置。
 """
 import argparse
 import json
@@ -19,9 +19,10 @@ import yaml
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from carm_env import CameraSource, SafeCarmA3, load_home_q, A3_LIMIT_LOWER, A3_LIMIT_UPPER
 
-YAML_PATH = "/home/js/InsightOS/AbilityFramework/ability_home/crs/YOLORealAbility.yaml"
-OUT_JSON = os.path.expanduser("~/carm_act_lab/hand_eye_calib.json")
-OUT_NPZ = os.path.expanduser("~/carm_act_lab/hand_eye_samples.npz")
+_REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+YAML_PATH = os.environ.get("LEGACY_HAND_EYE_YAML", "")
+OUT_JSON = os.environ.get("CARM_HAND_EYE_JSON", os.path.join(_REPO_ROOT, "data", "hand_eye_calib.json"))
+OUT_NPZ = os.environ.get("CARM_HAND_EYE_NPZ", os.path.join(_REPO_ROOT, "data", "hand_eye_samples.npz"))
 
 
 def quat_to_R(qx: float, qy: float, qz: float, qw: float) -> np.ndarray:

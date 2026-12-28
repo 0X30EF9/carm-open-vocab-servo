@@ -17,23 +17,24 @@ from typing import Optional, Tuple
 
 import cv2
 import numpy as np
-import torch
 import yaml
 from PIL import Image
 
-# Append (NOT insert(0)) so sam3's Python 3.12 torch/numpy take priority over InsightOS py313!
-CARM_SITE = "/home/js/InsightOS/AbilityFramework/ability_home/packages/robot.test.org/0.1.0/env/lib/python3.13/site-packages"
-if CARM_SITE not in sys.path and os.path.isdir(CARM_SITE):
+# Append optional vendor SDK path so local venv torch/numpy keep priority.
+CARM_SITE = os.environ.get("CARM_SDK_SITE_PACKAGES", "")
+if CARM_SITE and CARM_SITE not in sys.path and os.path.isdir(CARM_SITE):
     sys.path.append(CARM_SITE)
-if "/home/js/sam3" not in sys.path and os.path.isdir("/home/js/sam3"):
-    sys.path.insert(0, "/home/js/sam3")
+SAM3_ROOT = os.environ.get("SAM3_ROOT", "")
+if SAM3_ROOT and SAM3_ROOT not in sys.path and os.path.isdir(SAM3_ROOT):
+    sys.path.insert(0, SAM3_ROOT)
 
 LAB_DIR = os.path.dirname(os.path.abspath(__file__))
+_REPO_ROOT = os.path.dirname(LAB_DIR)
 if LAB_DIR not in sys.path:
     sys.path.insert(0, LAB_DIR)
 
-CALIB_JSON = os.path.expanduser("~/carm_act_lab/hand_eye_calib.json")
-YAML_PATH = "/home/js/InsightOS/AbilityFramework/ability_home/crs/YOLORealAbility.yaml"
+CALIB_JSON = os.environ.get("CARM_HAND_EYE_JSON", os.path.join(_REPO_ROOT, "data", "hand_eye_calib.json"))
+YAML_PATH = os.environ.get("LEGACY_HAND_EYE_YAML", "")
 
 
 def quat_to_R(qx: float, qy: float, qz: float, qw: float) -> np.ndarray:
@@ -197,7 +198,7 @@ class GraspTarget4DoF:
 class OpenVocabGraspPerception:
     def __init__(
         self,
-        checkpoint: str = "/home/js/sam3/checkpoints/sam3.pt",
+        checkpoint: Optional[str] = None,
         conf_thresh: float = 0.40,
         handeye_method: str = "PARK_LEVELED",
         device: str = "cuda",
@@ -208,11 +209,12 @@ class OpenVocabGraspPerception:
         self.device = device
         self._model = None
         self._processor = None
-        self.checkpoint = checkpoint
+        self.checkpoint = checkpoint or os.environ.get("SAM3_CHECKPOINT", "checkpoints/sam3.pt")
 
     def load_sam3(self):
         if self._processor is not None:
             return
+        import torch
         from sam3.model.sam3_image_processor import Sam3Processor
         from sam3.model_builder import build_sam3_image_model
 
@@ -386,6 +388,8 @@ class OpenVocabGraspPerception:
         prompt: str,
         save_vis_path: Optional[str] = None,
     ) -> Optional[GraspTarget4DoF]:
+        import torch
+
         self.load_sam3()
         pil_img = Image.fromarray(cv2.cvtColor(rgb_bgr, cv2.COLOR_BGR2RGB))
         t0 = time.perf_counter()
@@ -424,13 +428,14 @@ class OpenVocabGraspPerception:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--prompt", default="green cube")
+    ap.add_argument("--ip", default=os.environ.get("CARM_ARM_IP", "10.42.0.101"))
     ap.add_argument("--npz", default="/tmp/ro_accuracy_frames.npz", help="离线测试用缓存帧，留空则走实时 rosbridge")
     ap.add_argument("--live", action="store_true", help="采集实时相机+实时机械臂位姿（只读）")
     ap.add_argument("--vis", default="/tmp/plan_a_perception.jpg")
     args = ap.parse_args()
 
     from carm import CArmSingleCol
-    arm = CArmSingleCol("10.42.0.101", _validate_arm=False)
+    arm = CArmSingleCol(args.ip, _validate_arm=False)
     p7 = list(arm.get_cart_pose())
     arm.disconnect()
     T_bt = pose7_to_T(p7)
