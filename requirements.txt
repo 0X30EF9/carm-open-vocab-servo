@@ -1,0 +1,7 @@
+numpy>=1.24
+opencv-python>=4.8
+PyYAML>=6.0
+Pillow>=10.0
+websocket-client>=1.6
+# Note: SAM3 open-vocabulary segmentation additionally requires PyTorch + sam3 (installed on robot workstation)
+# Note: Real hardware control additionally requires the vendor `carm` Python SDK

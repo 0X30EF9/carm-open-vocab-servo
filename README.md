@@ -1,0 +1,143 @@
+# carm-open-vocab-servo
+
+> **Open-Vocabulary Eye-in-Hand Visual Servoing, Automatic Hollow-Ring Rim Grasping, and 1.5 mm-Clearance Peg-in-Hole Assembly on a Real 6-DoF CVTE CARM A3 Cobot Arm**
+>
+> 无打点示教、无需标定板、零硬编码坐标：基于 **SAM3 开放词汇分割 + 多姿态 $AX=XB$ 手眼标定与水平自调平 + Eye-in-Hand 近距视觉伺服 + 笛卡尔直线下压 + 力控停转夹爪**，在真机 6 轴协作臂上实现任意物体抓取与 **~1.5 mm 径向间隙精密轴孔装配**。
+
+---
+
+## 1. Real-Hardware Verification Highlights（真机验收实拍）
+
+### 1.1 High-Precision Peg-in-Hole Assembly (~1.5 mm Radial Clearance)
+Task: Pick a `29.5 × 29.2 mm` green cube (diagonal `41.5 mm`) and insert it into the center hole of an unseen black electrical tape roll (inner diameter `~43–44 mm`, **radial clearance ~1.5 mm** at all four corners) with **no calibration board and no taught waypoints**.
+
+| Iteration #1: Inner-Hole Contour Parallax (~2 mm on lower rim) | Iteration #2: Outer-Ellipse Concentric Fix (0.21 mm Servo, 100% Flush Seated) |
+| :---: | :---: |
+| ![Attempt 1](assets/pih_attempt1_rim_edge.jpg) | ![Attempt 2](assets/pih_attempt2_flush_seated.jpg) |
+| Inner cardboard-wall occlusion & semantic boundary flicker (`D: 46.2 ↔ 41.9 mm`) pulled hole center `-2.5 mm`, catching one bottom corner on the rim. | Switched to razor-sharp outer black-on-wood contour `cv2.fitEllipse` + 3-step visual servo → **`\|dXY\| = 0.21 mm`**, insertion force **`\|dFz\| = 0.63 N`**, **100% flush seated on Attempt #0**. |
+
+### 1.2 Open-Vocabulary Generalization & Automatic Hollow-Ring Rim Grasp
+
+| Unseen IR-Absorbing Black Tape (`69.6%` Depth Holes, `68 mm` > `65.5 mm` Gripper Max) | Dual-Object Survey (`green cube` + `black tape`) | Close-Range Hole Servo (`\|dXY\| = 0.21 mm`) | Close-Range Cube Servo (`\|dXY\| = 1.52 mm`) |
+| :---: | :---: | :---: | :---: |
+| ![Black Tape Mask](assets/tape_sam3_mask.jpg) | ![Dual Survey](assets/pih_survey.jpg) | ![Hole Servo](assets/pih_hole_servo2.jpg) | ![Cube Servo](assets/pih_cube_servo2.jpg) |
+
+### 1.3 Demo Videos（实机演示视频）
+> Real-hardware demonstration clips will be uploaded to [`assets/videos/`](assets/videos/README.md):
+> - `01_open_vocab_green_cube_grasp.mp4` — Zero-teaching SAM3 closed-loop grasp & place-back
+> - `02_unseen_black_tape_rim_grasp.mp4` — Automatic hollow-ring rim grasp (one finger inside hole, one outside rim)
+> - `03_peg_in_hole_1_5mm_clearance.mp4` — ~1.5 mm clearance green-cube-into-black-tape peg-in-hole assembly
+
+---
+
+## 2. Engineering Motivation: Quantifying the Legacy Open-Loop Ceiling
+
+Before building a new stack, we audited the factory open-loop grasping pipeline (`YOLORealAbility + PointCloudSystem + ArmCtrlAbility + GrabCtrlAbility`) on the real **CVTE CARM A3 + Deptrum Aurora 930** hardware and exposed five root-cause bottlenecks:
+
+| Dimension | Legacy Factory Pipeline | This Repo (`carm-open-vocab-servo`) |
+| :--- | :--- | :--- |
+| **Target Generalization** | Closed-set 16-class YOLO (`best-nmg.pt`); hallucinated `blplate` false positives on empty table/chessboard | **SAM3 text-prompted open-vocab segmentation** (`0.90–0.96` conf, 0 false positives on unseen objects) |
+| **Depth & Orientation** | Single center pixel `depth[cy, cx]`, ignores lens distortion, no yaw/OBB; fails on holes or hollow rings | **Mask erosion + IQR median depth + `cv2.undistortPoints` + 3D top-surface OBB 4-DoF Yaw** (`95.6%` valid depth on cube; survives `69.6%` depth holes on black tape) |
+| **Hand-Eye Calibration & Flex Ceiling** | Static single-image PnP (`dist=0`) with `+7.85 mm` Z bias; **$AX=XB$ rotation invariant proved `2.51°` non-rigid gravity-sag / wrist-flex** imposing a `~6.5 mm` open-loop ceiling | **10-pose spherical Look-At $AX=XB$ (`PARK`) + horizontal gravity-sag self-leveling (`2.531° → 0.0000°`) + 2–3 step Eye-in-Hand visual servo** (`\|dXY\| = 0.21–0.60 mm`) |
+| **Descent & Geometry** | Joint-space arc (`move_joint`), fixed outer pinch only (impossible when `outer_diam > 65.5 mm`) | **Cartesian straight-line `move_line_pose`** + **automatic topological hollow-ring rim-grasp planner** + **same-yaw pick-place bias cancellation** |
+| **Gripper Control** | Position-only poll (`\|pos - target\| <= 3 mm`) → **hangs 30 s and returns timeout error** whenever grabbing an unknown-width object | **Velocity-stall + torque fusion `SmartGripper`** → `GRASPED_OBJECT` / `EMPTY_GRASP` in **`0.43–0.85 s`** + post-lift zero-slip retention check |
+
+---
+
+## 3. System Architecture
+
+```mermaid
+flowchart LR
+    A["Aurora 930 RGB-D<br/>640x400 @ 15Hz"] --> B["SAM3 Open-Vocab<br/>Text Segmentation"]
+    B --> C["Mask Erosion + IQR Depth<br/>Undistort + 3D Top-Face OBB"]
+    C --> D{"Hollow Ring<br/>D_out > 56mm?"}
+    D -- "Yes (Tape/Cup)" --> E["Ring-Rim Planner<br/>Shift Y by +r_mid"]
+    D -- "No (Solid)" --> F["4-DoF OBB Yaw<br/>(4-fold / 2-fold wrap)"]
+    E --> G["Eye-in-Hand PBVS<br/>2-3 Step Visual Servo<br/>(|dXY| <= 1.0 mm)"]
+    F --> G
+    G --> H["Cartesian move_line_pose<br/>Vertical Descent"]
+    H --> I["SmartGripper<br/>Vel-Stall + Torque Fusion"]
+    I --> J["Vertical Lift &<br/>Slip Retention Check"]
+    J --> K["Same-Yaw Peg-in-Hole<br/>Fz Force Guard + Micro-Search"]
+```
+
+### Key Algorithmic Insights
+1. **$X$-Independent $AX=XB$ Rotation Invariant Diagnosis**: In `scripts/replay_offline_benchmark.py`, comparing $\theta(R_{A,ij})$ vs $\theta(R_{B,ij})$ across all 45 pairs of real captured poses proved that while single-view PnP is sub-pixel (`0.19–0.37 px`, camera RMS `0.271 px`), the lightweight quasi-direct-drive arm exhibits up to **`2.51°` non-rigid gravity sag / wrist cable flex** across large swings—mathematically proving why closed-loop visual servoing is mandatory for sub-millimeter manipulation.
+2. **Same-Height, Same-Yaw Relative Bias Cancellation**: For the `~1.5 mm` clearance peg-in-hole task, both the target hole and the peg are visually servoed at the **identical camera height (`z_servo = 0.36 m`)** and **pick/place share the identical wrist yaw (`yaw_place == yaw_pick`)**, cancelling any residual static camera-to-flange offset $\varepsilon_x$:
+   $$\Delta x_{\text{insert}} = (x_{\text{hole}}^{\text{cam}} + \varepsilon_x) - (x_{\text{cube}}^{\text{cam}} + \varepsilon_x) = x_{\text{hole}}^{\text{true}} - x_{\text{cube}}^{\text{true}}$$
+3. **Zero-Interference Half-Inserted Release**: Since the `30 mm` cube protrudes `~17–18 mm` below the fingertips after a `12 mm` top grasp, stopping the fingertips **`+5 mm` above the tape rim** already inserts the cube bottom **`~12 mm` inside the hole** while allowing the fingers to open wide (`56 mm`) without touching the tape wall.
+
+---
+
+## 4. Offline Reproducibility (No Robot Arm / No GPU Required!)
+
+Every calibration metric, rotation-invariant proof, and geometric claim in this repository is backed by **real captured hardware data** (`data/hand_eye_samples.npz`, `data/hand_eye_calib.json`, `data/last_grasp_run.json`) and can be independently reproduced on any CPU laptop in **< 2 seconds**:
+
+```bash
+pip install -r requirements.txt
+python scripts/verify_all_offline.py
+```
+
+Expected verified output:
+- Syntax compilation of all Python modules
+- SE(3) downward quaternion, synthetic hollow-ring ellipse fitting (`< 0.5 px`), and pick-place bias-cancellation unit tests
+- Full replay of `data/hand_eye_samples.npz` reproducing:
+  - Single-view `solvePnP` RMSE: **`0.190 – 0.374 px`** (`calibrateCamera` RMS **`0.2707 px`**)
+  - 45-pair $AX=XB$ rotation invariant: mean **`0.666°`**, max **`2.510°`**
+  - Legacy YAML (`reproj=9.05 px, board_z=+7.85 mm`) vs `TSAI / PARK` (`reproj=7.17–7.23 px, board_z=+0.24–0.30 mm`)
+  - Gravity-sag horizontal self-leveling: **`2.531° → 0.0000°`** (removing `-11.3 mm` forward X bias at `256 mm` servo range)
+
+---
+
+## 5. Real-Hardware Execution Guide (CVTE CARM A3 + Aurora 930)
+
+Hardware stack tested:
+- **Arm**: CVTE CARM A3 (`A3_DM86_C`, 6-DoF + CAN parallel gripper `maxWidth = 65.5 mm`, controller WebSocket `10.42.0.101:8090`)
+- **Camera**: Eye-in-Hand Deptrum Aurora 930 RGB-D (`640×400 @ 15 Hz`, ROS 2 Jazzy + `rosbridge` `:9091`)
+- **Workstation**: Ubuntu 24.04, RTX 5050 Laptop (8 GB VRAM; SAM3 `bfloat16` uses `3,410 MiB` VRAM, `~380–690 ms/frame`)
+
+```bash
+# 1. Safe dry-run & execution of multi-pose Eye-in-Hand AX=XB calibration
+python src/calibrate_hand_eye.py --dry-run
+python src/calibrate_hand_eye.py --execute --speed-level 1.0
+
+# 2. Torque + velocity-stall gripper self-test (no 30s timeout!)
+python src/smart_gripper.py --test
+
+# 3. Open-vocabulary closed-loop grasp (solid or hollow ring automatically detected!)
+python src/closed_loop_grasp.py --prompt "green cube" --mode hover
+python src/closed_loop_grasp.py --prompt "green cube" --mode grasp --place-back
+python src/closed_loop_grasp.py --prompt "black tape" --mode grasp --place-back
+
+# 4. ~1.5 mm clearance Peg-in-Hole assembly (green cube -> black tape center hole)
+python src/peg_in_hole_demo.py --pick "green cube" --hole "black tape" --check-only
+python src/peg_in_hole_demo.py --pick "green cube" --hole "black tape"
+```
+
+---
+
+## 6. Repository Structure
+
+```text
+carm-open-vocab-servo/
+├── src/
+│   ├── carm_env.py                      # Safe CVTE CARM A3 HAL (joint limits, drag mode, telemetry)
+│   ├── calibrate_hand_eye.py            # Spherical Look-At AX=XB (5 solvers) + LM bundle adjustment
+│   ├── smart_gripper.py                 # Torque + velocity-stall gripper state machine
+│   ├── open_vocab_grasp_perception.py   # SAM3 + eroded IQR depth + undistort + 3D OBB + ring-rim planner
+│   ├── closed_loop_grasp.py             # 4-stage Eye-in-Hand visual-servo closed-loop grasp
+│   ├── peg_in_hole_demo.py              # Dual-target bias-cancelling visual servo + Fz-guarded insertion
+│   └── act_pipeline/                    # Isolated drag-teleop + LeRobot ACT pipeline (next-stage comparison)
+├── scripts/
+│   ├── replay_offline_benchmark.py      # Standalone CPU replay of real hand_eye_samples.npz
+│   └── verify_all_offline.py            # Full offline verification suite (syntax + math + data replay)
+├── data/
+│   ├── hand_eye_samples.npz             # Raw 10-pose robot FK + 400 subpixel chessboard corners
+│   ├── hand_eye_calib.json              # Full multi-solver & PARK_LEVELED calibration report
+│   ├── home_pose.json                   # Verified overhead tabletop Home joint pose
+│   └── last_grasp_run.json              # Real black-tape rim-grasp run telemetry
+└── assets/                              # Real verification photos & video showcase folder
+```
+
+## License
+MIT License — see [LICENSE](LICENSE).

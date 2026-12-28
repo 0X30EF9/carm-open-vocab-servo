@@ -1,0 +1,154 @@
+{
+  "prompt": "black tape",
+  "mode": "grasp",
+  "stages": [
+    {
+      "stage": "stage1_high",
+      "target": {
+        "prompt": "black tape",
+        "score": 0.9102,
+        "bbox_xyxy": [
+          409.2,
+          172.7,
+          496.0,
+          255.3
+        ],
+        "center_px": [
+          456.0,
+          203.6
+        ],
+        "mask_area_px": 3259,
+        "valid_depth_ratio": 0.378,
+        "cam_xyz_m": [
+          0.1093,
+          0.01186,
+          0.336
+        ],
+        "base_xyz_m": [
+          0.24555,
+          -0.09048,
+          0.0136
+        ],
+        "grasp_yaw_rad": 0.0,
+        "major_axis_deg": 0.0,
+        "length_mm": 69.6,
+        "width_mm": 12.4,
+        "depth_iqr_mm": 3.0,
+        "infer_ms": 684.8,
+        "grasp_mode": "ring_rim",
+        "rim_offset_m": 0.0286,
+        "rim_wall_mm": 12.4
+      }
+    },
+    {
+      "stage": "servo_1",
+      "correction_mm": [
+        -4.67,
+        -6.5,
+        1.2
+      ],
+      "err_xy_mm": 8.0,
+      "target": {
+        "prompt": "black tape",
+        "score": 0.9297,
+        "bbox_xyxy": [
+          285.4,
+          143.0,
+          381.3,
+          239.7
+        ],
+        "center_px": [
+          329.2,
+          183.7
+        ],
+        "mask_area_px": 3134,
+        "valid_depth_ratio": 0.599,
+        "cam_xyz_m": [
+          0.00084,
+          -0.00413,
+          0.283
+        ],
+        "base_xyz_m": [
+          0.24088,
+          -0.09698,
+          0.0148
+        ],
+        "grasp_yaw_rad": 0.0,
+        "major_axis_deg": 0.0,
+        "length_mm": 65.9,
+        "width_mm": 8.0,
+        "depth_iqr_mm": 10.0,
+        "infer_ms": 383.4,
+        "grasp_mode": "ring_rim",
+        "rim_offset_m": 0.02893,
+        "rim_wall_mm": 8.0
+      }
+    },
+    {
+      "stage": "servo_2",
+      "correction_mm": [
+        -0.17,
+        -0.39,
+        -0.39
+      ],
+      "err_xy_mm": 0.43,
+      "target": {
+        "prompt": "black tape",
+        "score": 0.9492,
+        "bbox_xyxy": [
+          276.3,
+          136.1,
+          372.8,
+          233.1
+        ],
+        "center_px": [
+          317.8,
+          172.2
+        ],
+        "mask_area_px": 3330,
+        "valid_depth_ratio": 0.688,
+        "cam_xyz_m": [
+          -0.00539,
+          -0.01405,
+          0.28
+        ],
+        "base_xyz_m": [
+          0.24071,
+          -0.09737,
+          0.01441
+        ],
+        "grasp_yaw_rad": 0.0,
+        "major_axis_deg": 0.0,
+        "length_mm": 65.4,
+        "width_mm": 8.5,
+        "depth_iqr_mm": 10.0,
+        "infer_ms": 379.3,
+        "grasp_mode": "ring_rim",
+        "rim_offset_m": 0.02848,
+        "rim_wall_mm": 8.5
+      }
+    },
+    {
+      "stage": "grasp",
+      "gripper": {
+        "status": "GRASPED_OBJECT",
+        "success": true,
+        "object_detected": true,
+        "target_width_m": 0.0,
+        "actual_width_m": 0.005023161641800795,
+        "object_width_mm": 5.02,
+        "peak_tau": 14.675,
+        "final_tau": 10.966,
+        "elapsed_s": 2.09,
+        "message": "Object grasped at width=5.02mm (tau=10.97N, peak=14.67N)"
+      }
+    },
+    {
+      "stage": "lift_check",
+      "retained": true,
+      "width_mm": 5.02,
+      "hold_tau": 11.151
+    }
+  ],
+  "success": true
+}

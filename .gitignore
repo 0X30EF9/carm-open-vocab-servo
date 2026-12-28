@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.log
+.DS_Store
+Thumbs.db
+processed_images/
+detection_results/
