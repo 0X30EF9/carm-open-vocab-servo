@@ -22,11 +22,8 @@ Task: Pick a `29.5 × 29.2 mm` green cube (diagonal `41.5 mm`) and insert it int
 | :---: | :---: | :---: | :---: |
 | ![Black Tape Mask](assets/tape_sam3_mask.jpg) | ![Dual Survey](assets/pih_survey.jpg) | ![Hole Servo](assets/pih_hole_servo2.jpg) | ![Cube Servo](assets/pih_cube_servo2.jpg) |
 
-### 1.3 Demo Videos（实机演示视频）
-> Real-hardware demonstration clips will be uploaded to [`assets/videos/`](assets/videos/README.md):
-> - `01_open_vocab_green_cube_grasp.mp4` — Zero-teaching SAM3 closed-loop grasp & place-back
-> - `02_unseen_black_tape_rim_grasp.mp4` — Automatic hollow-ring rim grasp (one finger inside hole, one outside rim)
-> - `03_peg_in_hole_1_5mm_clearance.mp4` — ~1.5 mm clearance green-cube-into-black-tape peg-in-hole assembly
+### 1.3 Demo Video（实机演示视频）
+- **[`assets/videos/carm_pih_demo.mp4`](assets/videos/carm_pih_demo.mp4)**（或在线播放：[al-1s.top/portfolio](https://al-1s.top/portfolio/)）— **~1.5 mm 径向间隙精密插孔真机连续实拍**（剪辑自 65.6 s 完整原始录像至 ~21.7 s：下探与转运 2.2×、精密入孔与落座 1.25×，静音封装）。
 
 ---
 
