@@ -1,4 +1,6 @@
-# Real-Hardware Demo Videos
+# Real-Hardware Demo Media
 
-- [`carm_pih_demo.mp4`](carm_pih_demo.mp4) (`21.7 s`, `540×960`, H.264, `2.22 MB`, muted): Continuous real-hardware take of the `~1.5 mm` radial-clearance peg-in-hole assembly on CVTE CARM A3 + Deptrum Aurora 930 (trimmed from the `65.6 s` raw recording: `26.0–53.0 s` transit & grasp at `2.2×`, `53.0–64.8 s` precision insertion & release at `1.25×`).
+- [`grasp_green_cube.gif`](grasp_green_cube.gif) (`3.70 MB`, `320×450`, `12 fps`): Eye-in-Hand visual-servo alignment, Cartesian straight-line descent (`move_line_pose`), and torque/stall-fused `SmartGripper` grasp & vertical lift.
+- [`insert_1_5mm_hole.gif`](insert_1_5mm_hole.gif) (`5.02 MB`, `320×450`, `12 fps`): `~1.5 mm` radial-clearance peg-in-hole insertion seated flush into the unseen black tape roll (`|dXY| = 0.21 mm`, `|dFz| = 0.63 N`), clean gripper release, and flush-seated close-up.
+- [`carm_pih_demo.mp4`](carm_pih_demo.mp4) (`21.7 s`, `540×960`, H.264, `2.22 MB`, muted): Full continuous real-hardware take.
 - Online browser player: [al-1s.top/portfolio](https://al-1s.top/portfolio/)

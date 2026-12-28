@@ -8,6 +8,14 @@
 
 ## 1. Real-Hardware Verification Highlights（真机验收实拍）
 
+### 1.0 Live Demo GIFs（真机抓取与 1.5 mm 精密入孔动图）
+
+| Closed-Loop Visual-Servo Grasp (`move_line_pose` + `SmartGripper`) | ~1.5 mm Radial-Clearance Peg-in-Hole Insertion (`\|dXY\| = 0.21 mm`, `\|dFz\| = 0.63 N`) |
+| :---: | :---: |
+| <img src="assets/videos/grasp_green_cube.gif" alt="Closed-loop grasp of green cube on CVTE CARM A3" width="320" /> | <img src="assets/videos/insert_1_5mm_hole.gif" alt="1.5mm radial clearance peg-in-hole insertion seated flush" width="320" /> |
+
+> Full continuous 21.7 s HD video: [`assets/videos/carm_pih_demo.mp4`](assets/videos/carm_pih_demo.mp4) · Online web player: [al-1s.top/portfolio](https://al-1s.top/portfolio/)
+
 ### 1.1 High-Precision Peg-in-Hole Assembly (~1.5 mm Radial Clearance)
 Task: Pick a `29.5 × 29.2 mm` green cube (diagonal `41.5 mm`) and insert it into the center hole of an unseen black electrical tape roll (inner diameter `~43–44 mm`, **radial clearance ~1.5 mm** at all four corners) with **no calibration board and no taught waypoints**.
 
@@ -22,8 +30,10 @@ Task: Pick a `29.5 × 29.2 mm` green cube (diagonal `41.5 mm`) and insert it int
 | :---: | :---: | :---: | :---: |
 | ![Black Tape Mask](assets/tape_sam3_mask.jpg) | ![Dual Survey](assets/pih_survey.jpg) | ![Hole Servo](assets/pih_hole_servo2.jpg) | ![Cube Servo](assets/pih_cube_servo2.jpg) |
 
-### 1.3 Demo Video（实机演示视频）
-- **[`assets/videos/carm_pih_demo.mp4`](assets/videos/carm_pih_demo.mp4)**（或在线播放：[al-1s.top/portfolio](https://al-1s.top/portfolio/)）— **~1.5 mm 径向间隙精密插孔真机连续实拍**（剪辑自 65.6 s 完整原始录像至 ~21.7 s：下探与转运 2.2×、精密入孔与落座 1.25×，静音封装）。
+### 1.3 Demo Media（实机演示媒体）
+- [`assets/videos/grasp_green_cube.gif`](assets/videos/grasp_green_cube.gif) — 视觉伺服对准、笛卡尔直线下探与力控夹爪抓取绿方块
+- [`assets/videos/insert_1_5mm_hole.gif`](assets/videos/insert_1_5mm_hole.gif) — `~1.5 mm` 间隙精密入孔、齐平落座与无碰张爪抬起
+- [`assets/videos/carm_pih_demo.mp4`](assets/videos/carm_pih_demo.mp4)（或在线播放：[al-1s.top/portfolio](https://al-1s.top/portfolio/)）— 完整 21.7 s 连续实拍高清 MP4
 
 ---
 
