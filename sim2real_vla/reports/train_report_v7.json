@@ -1,0 +1,7 @@
+{
+  "task": "Pick up the green cube and lift it.",
+  "steps": 1000,
+  "lr": 4.5e-05,
+  "best_val_loss": 0.02307,
+  "total_train_s": 562.0
+}

@@ -1,0 +1,210 @@
+{
+  "model": "smolvla_carm_a3_v8",
+  "success": 2,
+  "completed": 5,
+  "mean_abs_yaw_err_deg": 33.7,
+  "mean_xy_err_mm": 40.5,
+  "total_elapsed_s": 238.7,
+  "trials": [
+    {
+      "trial": 1,
+      "expected_pose_mm_deg": [
+        250,
+        -110,
+        0
+      ],
+      "next_relocate": [
+        275,
+        -95,
+        -30
+      ],
+      "ok": true,
+      "true_cube": {
+        "found": true,
+        "u": 473.9,
+        "v": 203.1,
+        "xy_mm": [
+          252.8,
+          -106.9
+        ]
+      },
+      "relocated_ok": true,
+      "gripper_pos_mm": 19.84,
+      "flange_z_mm": 291.7,
+      "min_fk_z_mm": 179.5,
+      "close_xyz_mm": [
+        250.7,
+        -95.1,
+        181.8
+      ],
+      "pred_flange_yaw_deg": 11.0,
+      "yaw_err90_deg": 11.0,
+      "elapsed_s": 59.1,
+      "xy_err_vs_placed_mm": 14.9,
+      "dx_dy_vs_placed_mm": [
+        0.7,
+        14.9
+      ]
+    },
+    {
+      "trial": 2,
+      "expected_pose_mm_deg": [
+        275,
+        -95,
+        -30
+      ],
+      "next_relocate": [
+        250,
+        -85,
+        28
+      ],
+      "ok": false,
+      "true_cube": {
+        "found": true,
+        "u": 456.6,
+        "v": 186.8,
+        "xy_mm": [
+          265.5,
+          -92.6
+        ]
+      },
+      "relocated_ok": false,
+      "gripper_pos_mm": 14.03,
+      "flange_z_mm": 289.7,
+      "min_fk_z_mm": 183.0,
+      "close_xyz_mm": [
+        263.5,
+        -74.8,
+        185.9
+      ],
+      "pred_flange_yaw_deg": 16.9,
+      "yaw_err90_deg": -43.1,
+      "elapsed_s": 44.1,
+      "xy_err_vs_placed_mm": 23.2,
+      "dx_dy_vs_placed_mm": [
+        -11.5,
+        20.2
+      ]
+    },
+    {
+      "trial": 3,
+      "expected_pose_mm_deg": [
+        275,
+        -95,
+        -30
+      ],
+      "next_relocate": [
+        310,
+        65,
+        -25
+      ],
+      "ok": false,
+      "true_cube": {
+        "found": true,
+        "u": 440.8,
+        "v": 212.6,
+        "xy_mm": [
+          244.8,
+          -81.0
+        ]
+      },
+      "relocated_ok": false,
+      "gripper_pos_mm": 14.02,
+      "flange_z_mm": 290.2,
+      "min_fk_z_mm": 186.4,
+      "close_xyz_mm": [
+        246.0,
+        -64.9,
+        188.1
+      ],
+      "pred_flange_yaw_deg": 26.2,
+      "yaw_err90_deg": -33.8,
+      "elapsed_s": 39.6,
+      "xy_err_vs_placed_mm": 41.8,
+      "dx_dy_vs_placed_mm": [
+        -29.0,
+        30.1
+      ]
+    },
+    {
+      "trial": 4,
+      "expected_pose_mm_deg": [
+        275,
+        -95,
+        -30
+      ],
+      "next_relocate": [
+        285,
+        -100,
+        35
+      ],
+      "ok": false,
+      "true_cube": {
+        "found": true,
+        "u": 425.3,
+        "v": 232.7,
+        "xy_mm": [
+          228.3,
+          -69.2
+        ]
+      },
+      "relocated_ok": false,
+      "gripper_pos_mm": 14.02,
+      "flange_z_mm": 286.5,
+      "min_fk_z_mm": 184.9,
+      "close_xyz_mm": [
+        218.2,
+        -65.1,
+        184.9
+      ],
+      "pred_flange_yaw_deg": 10.4,
+      "yaw_err90_deg": 40.4,
+      "elapsed_s": 41.0,
+      "xy_err_vs_placed_mm": 64.2,
+      "dx_dy_vs_placed_mm": [
+        -56.8,
+        29.9
+      ]
+    },
+    {
+      "trial": 5,
+      "expected_pose_mm_deg": [
+        275,
+        -95,
+        -30
+      ],
+      "next_relocate": [
+        250,
+        -110,
+        0
+      ],
+      "ok": true,
+      "true_cube": {
+        "found": true,
+        "u": 411.4,
+        "v": 221.5,
+        "xy_mm": [
+          237.2,
+          -57.8
+        ]
+      },
+      "relocated_ok": true,
+      "gripper_pos_mm": 20.27,
+      "flange_z_mm": 290.1,
+      "min_fk_z_mm": 183.0,
+      "close_xyz_mm": [
+        239.8,
+        -48.4,
+        186.2
+      ],
+      "pred_flange_yaw_deg": 19.6,
+      "yaw_err90_deg": -40.4,
+      "elapsed_s": 55.0,
+      "xy_err_vs_placed_mm": 58.4,
+      "dx_dy_vs_placed_mm": [
+        -35.2,
+        46.6
+      ]
+    }
+  ]
+}
