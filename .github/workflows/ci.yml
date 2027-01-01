@@ -2,9 +2,9 @@ name: Offline Verification CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, sim]
   pull_request:
-    branches: [main]
+    branches: [main, sim]
   workflow_dispatch:
 
 jobs:
@@ -27,3 +27,7 @@ jobs:
 
       - name: Run full offline verification & hardware benchmark replay
         run: python scripts/verify_all_offline.py
+
+      - name: Run Sim2Real VLA offline report & MJCF consistency verification
+        if: hashFiles('sim2real_vla/verify_sim2real_offline.py') != ''
+        run: python sim2real_vla/verify_sim2real_offline.py

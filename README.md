@@ -3,7 +3,7 @@
 > **Open-Vocabulary Eye-in-Hand Visual Servoing, 1.5 mm-Clearance Peg-in-Hole Assembly, and Zero-Shot Sim2Real SmolVLA (`sim` branch) on a Real 6-DoF CVTE CARM A3 Cobot Arm**
 >
 > - **`main` 分支**：SAM3 开放词汇分割 + 多姿态 $AX=XB$ 手眼标定与水平自调平 + Eye-in-Hand 近距视觉伺服 + 力控夹爪，真机完成 `~1.5 mm` 间隙精密轴孔装配。
-> - **`sim` 分支（[`sim2real_vla/README.md`](sim2real_vla/README.md)）**：1:1 标定 MuJoCo 数字孪生（`0.007 mm` FK 对齐 + `< 2 px` 相机像素对齐）+ 零人工遥操作自动 Oracle 采数 + 解耦两阶段 **SmolVLA v7** 微调，真机 10 轮全自动换位零样本 Sim2Real 抓取成功率 **`9/10 (90.0%)`**，2D 中位误差 **`7.8 mm`**（X 轴偏置 `+0.7 mm`）。
+> - **`sim` 分支（[`sim2real_vla/README.md`](sim2real_vla/README.md)）**：1:1 标定 MuJoCo 数字孪生（`0.007 mm` FK 对齐 + `< 2 px` 相机像素对齐）+ 零人工遥操作自动 Oracle 采数 + 解耦两阶段 **SmolVLA v7** 微调，真机 10 轮全自动换位零样本 Sim2Real 抓取：**9 个独立位姿首次命中 `8/9 (88.9%)`，含 1 次无人工原位自恢复 `9/10 (90.0%)`**，相对编码器放点真值 2D 中位误差 **`7.8 mm`**（X 轴偏置 `+0.9 mm`）。
 
 ---
 

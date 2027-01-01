@@ -12,11 +12,17 @@
 
 Protocol: Starting from `HOME_Q = [0, 1.30, -1.00, 0, 1.05, 0]`, each trial runs pure two-stage end-to-end SmolVLA v7 (`plan@[0, 14]`, zero runtime YOLO/SAM/IK). Whenever the CAN gripper encoder confirms an object is held (`17–38 mm`) at lift height (`>= 250 mm`), the arm autonomously relocates the cube to a **new unseen tabletop pose** (`x: 240–320 mm`, `y: -115..+115 mm`, `yaw: -30°..+25°`, spanning both sides of the black electrical tape distractor) and returns to `HOME_Q` with **zero human intervention**.
 
-- **Success Rate**: **`9 / 10` (`90.0%`)** in `557.0 s` (`0` safety violations, `0` table collisions; `min_fk_z = 180.7–191.1 mm`, fingertips `10.7–21.1 mm` above desk)
-- **True Grasp Accuracy** (vs. robot-encoder placement ground truth, Trials 2–10):
-  - **Mean X Bias**: **`+0.7 mm`**
-  - **Median 2D XY Error**: **`7.8 mm`** (best **`3.5 mm`**, **`5.4 mm`**, **`6.1 mm`**, **`6.7 mm`**)
+- **Success Rate**:
+  - **Distinct-pose first-attempt**: **`8 / 9` (`88.9%`)** (Trial 7 clipped the edge at `[255, +115] mm` next to left cables; Trial 8 autonomously retried the same pose and succeeded)
+  - **Total consecutive trials (incl. 1 autonomous retry)**: **`9 / 10` (`90.0%`)** in `557.0 s` (`0` safety violations, `0` table collisions; `min_fk_z = 180.7–191.1 mm`, fingertips `10.7–21.1 mm` above desk)
+- **Grasp Position Error Definitions** (both independently recomputed by `python sim2real_vla/verify_sim2real_offline.py`):
+  - **vs. Robot-Encoder Placement Ground Truth** (`PLACEMENTS`, Trials 2–10): Mean X bias **`+0.9 mm`**, median 2D XY error **`7.8 mm`** (best **`3.5 mm`**, **`5.4 mm`**, **`6.1 mm`**, **`6.7 mm`**)
+  - **vs. `HOME_Q` Camera Projection** (`true_cube.xy_mm`, all 10 trials): Mean 2D XY error **`10.8 mm`**, median **`11.9 mm`** (includes `~6 mm` top-face perspective offset at `z = 29.5 mm`)
 - **Inference Latency**: `340–421 ms` per 50-step chunk (`10 Hz` policy horizon = `5.0 s`) on GTX TITAN X 12 GB (`sm_52`, `float32`, `3.26 GB` peak VRAM)
+- **One-Command CPU Verification (no GPU / no arm required)**:
+  ```bash
+  python sim2real_vla/verify_sim2real_offline.py
+  ```
 
 | Trial | Cube Ground-Truth Pose (mm, deg) | Close Flange XYZ (mm) | True Error (dx, dy) / 2D | Gripper Encoder | Lift Z | Outcome |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
